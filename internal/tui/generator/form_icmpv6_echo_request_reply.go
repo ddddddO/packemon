@@ -10,12 +10,13 @@ import (
 var checkedCalcICMPv6EchoRequestEchoReplyChecksum = true
 
 func (g *generator) icmpv6EchoRequestEchoReplyForm() *tview.Form {
-	var assembler packemon.Assembler = &packemon.ScratchICMPv6EchoAssembler{}
+	scratchAssembler := &packemon.ScratchICMPv6EchoAssembler{}
+	var assembler packemon.Assembler = scratchAssembler
 	icmpForm, collectValues := buildDynamicForm(assembler, "ICMPv6", "This section generates ICMPv6 Echo Request or Echo Reply messages.", nil)
 
 	g.sender.registerApplyForm("ICMPv6", func() error {
 		values := collectValues()
-		b, err := assembler.Assemble(values, nil)
+		icmp, err := scratchAssembler.AssembleICMPv6Echo(values)
 		if err != nil {
 			return err
 		}
@@ -24,7 +25,7 @@ func (g *generator) icmpv6EchoRequestEchoReplyForm() *tview.Form {
 			return err
 		}
 		checkedCalcICMPv6EchoRequestEchoReplyChecksum = calc
-		g.sender.packets.icmpv6EchoRequestEchoReply = packemon.ParsedICMPv6Echo(b)
+		g.sender.packets.icmpv6EchoRequestEchoReply = icmp
 		return nil
 	})
 

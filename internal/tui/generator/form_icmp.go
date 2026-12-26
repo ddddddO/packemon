@@ -16,17 +16,13 @@ var checkedCalcICMPv4Timestamp = false
 // sender の packets へ反映され、L3連結・checksum計算は既存の送信経路（sendL4）が担う。
 func (g *generator) icmpForm() *tview.Form {
 	// Assembler インターフェースにのみ依存する（バックエンド差し替え可能）
-	var assembler packemon.Assembler = &packemon.ScratchICMPv4EchoAssembler{}
+	scratchAssembler := &packemon.ScratchICMPv4EchoAssembler{}
+	var assembler packemon.Assembler = scratchAssembler
 	icmpForm, collectValues := buildDynamicForm(assembler, "ICMPv4", "This section generates ICMPv4 Echo Or Echo Reply.", nil)
 
 	g.sender.registerApplyForm("ICMPv4", func() error {
 		values := collectValues()
-		// sender.packets は構造体を保持するため、Assembler が返すバイト列をパースして
-		// 構造体へ戻す（バックエンドに依らず共通の変換。往復のロスレス性は
-		// TestAssembleThenParseRoundtrip_allProtocols で保証）。
-		// calc フラグ有効時は Assemble が payload=nil 前提の計算値を焼き込むが、
-		// 送信時に下のフラグ転記に基づき既存経路が再計算するため送信パケットは変わらない
-		b, err := assembler.Assemble(values, nil)
+		icmp, err := scratchAssembler.AssembleICMPv4(values)
 		if err != nil {
 			return err
 		}
@@ -36,7 +32,7 @@ func (g *generator) icmpForm() *tview.Form {
 			return err
 		}
 		checkedCalcICMPv4Checksum = calc
-		g.sender.packets.icmpv4 = packemon.ParsedICMPv4Echo(b)
+		g.sender.packets.icmpv4 = icmp
 		return nil
 	})
 

@@ -16,15 +16,13 @@ var checkedCalcTCPChecksum = true
 // sender の packets へ反映され、L3連結・checksum計算・3way handshake は既存の送信経路が担う。
 func (g *generator) tcpForm() *tview.Form {
 	// Assembler インターフェースにのみ依存する（バックエンド差し替え可能）
-	var assembler packemon.Assembler = &packemon.ScratchTCPAssembler{}
+	scratchAssembler := &packemon.ScratchTCPAssembler{}
+	var assembler packemon.Assembler = scratchAssembler
 	tcpForm, collectValues := buildDynamicForm(assembler, "TCP", "This section generates TCP.", nil)
 
 	g.sender.registerApplyForm("TCP", func() error {
 		values := collectValues()
-		// sender.packets は構造体を保持するため、Assembler が返すバイト列をパースして
-		// 構造体へ戻す（バックエンドに依らず共通の変換。往復のロスレス性は
-		// TestAssembleThenParseRoundtrip_allProtocols で保証）
-		b, err := assembler.Assemble(values, nil)
+		tcp, err := scratchAssembler.AssembleTCP(values)
 		if err != nil {
 			return err
 		}
@@ -34,7 +32,7 @@ func (g *generator) tcpForm() *tview.Form {
 			return err
 		}
 		checkedCalcTCPChecksum = calc
-		g.sender.packets.tcp = packemon.ParsedTCP(b)
+		g.sender.packets.tcp = tcp
 		return nil
 	})
 

@@ -15,7 +15,8 @@ import (
 // sender の packets へ反映される。
 func (g *generator) ethernetForm() *tview.Form {
 	// Assembler インターフェースにのみ依存する（バックエンド差し替え可能）
-	var assembler packemon.Assembler = &packemon.ScratchEthernetAssembler{}
+	scratchAssembler := &packemon.ScratchEthernetAssembler{}
+	var assembler packemon.Assembler = scratchAssembler
 	// var assembler packemon.Assembler = &packemon.GopacketEthernetAssembler{}
 	// 自機/デフォルトルートの MAC は起動時に DEFAULT_* に設定される（cmd/packemon/main.go, init.go）
 	ethernetForm, collectValues := buildDynamicForm(assembler, "Ethernet", "This section generates the Ethernet header.", map[string]string{
@@ -24,13 +25,11 @@ func (g *generator) ethernetForm() *tview.Form {
 	})
 
 	g.sender.registerApplyForm("Ethernet", func() error {
-		// sender.packets は構造体（*packemon.EthernetHeader）を保持するため、
-		// Assembler が返すバイト列をパースして構造体へ戻す（バックエンドに依らず共通の変換）
-		b, err := assembler.Assemble(collectValues(), nil)
+		header, err := scratchAssembler.AssembleEthernetHeader(collectValues())
 		if err != nil {
 			return err
 		}
-		g.sender.packets.ethernet = packemon.ParsedEthernetFrame(b).Header
+		g.sender.packets.ethernet = header
 		return nil
 	})
 

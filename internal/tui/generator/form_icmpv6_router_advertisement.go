@@ -10,12 +10,13 @@ import (
 var checkedCalcICMPv6RouterAdvertisementChecksum = true
 
 func (g *generator) icmpv6RouterAdvertisementForm() *tview.Form {
-	var assembler packemon.Assembler = &packemon.ScratchICMPv6RouterAdvertisementAssembler{}
+	scratchAssembler := &packemon.ScratchICMPv6RouterAdvertisementAssembler{}
+	var assembler packemon.Assembler = scratchAssembler
 	icmpForm, collectValues := buildDynamicForm(assembler, "ICMPv6", "This section generates ICMPv6 Router Advertisement messages.", nil)
 
 	g.sender.registerApplyForm("ICMPv6", func() error {
 		values := collectValues()
-		b, err := assembler.Assemble(values, nil)
+		icmp, err := scratchAssembler.AssembleICMPv6RouterAdvertisement(values)
 		if err != nil {
 			return err
 		}
@@ -24,7 +25,7 @@ func (g *generator) icmpv6RouterAdvertisementForm() *tview.Form {
 			return err
 		}
 		checkedCalcICMPv6RouterAdvertisementChecksum = calc
-		g.sender.packets.icmpv6RouterAdvertisement = packemon.ParsedICMPv6RouterAdvertisement(b)
+		g.sender.packets.icmpv6RouterAdvertisement = icmp
 		return nil
 	})
 

@@ -16,13 +16,23 @@ type UDP struct {
 }
 
 func ParsedUDP(payload []byte) *UDP {
-	return &UDP{
+	if len(payload) < 8 {
+		return nil
+	}
+
+	udp := &UDP{
 		SrcPort:  binary.BigEndian.Uint16(payload[0:2]),
 		DstPort:  binary.BigEndian.Uint16(payload[2:4]),
 		Length:   binary.BigEndian.Uint16(payload[4:6]),
 		Checksum: binary.BigEndian.Uint16(payload[6:8]),
-		Data:     payload[8:],
 	}
+	dataEnd := len(payload)
+	if udp.Length < 8 {
+		return nil
+	}
+	dataEnd = min(int(udp.Length), len(payload))
+	udp.Data = payload[8:dataEnd]
+	return udp
 }
 
 func (u *UDP) Len() uint16 {

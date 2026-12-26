@@ -13,7 +13,8 @@ import (
 // sender の packets へ反映され、Ethernet フレームへの連結は既存の送信経路（sendL3）が担う。
 func (g *generator) arpForm() *tview.Form {
 	// Assembler インターフェースにのみ依存する（バックエンド差し替え可能）
-	var assembler packemon.Assembler = &packemon.ScratchARPAssembler{}
+	scratchAssembler := &packemon.ScratchARPAssembler{}
+	var assembler packemon.Assembler = scratchAssembler
 	// var assembler packemon.Assembler = &packemon.GopacketARPAssembler{}
 	// 自機の MAC/IP・デフォルトルートの IP は起動時に DEFAULT_* に設定される（cmd/packemon/main.go, init.go）。
 	// これらを初期値として注入する（デフォルトのまま Send! すれば応答が返る ARP リクエストになる）
@@ -25,13 +26,11 @@ func (g *generator) arpForm() *tview.Form {
 	})
 
 	g.sender.registerApplyForm("ARP", func() error {
-		// sender.packets は構造体（*packemon.ARP）を保持するため、
-		// Assembler が返すバイト列をパースして構造体へ戻す（バックエンドに依らず共通の変換）
-		b, err := assembler.Assemble(collectValues(), nil)
+		arp, err := scratchAssembler.AssembleARP(collectValues())
 		if err != nil {
 			return err
 		}
-		g.sender.packets.arp = packemon.ParsedARP(b)
+		g.sender.packets.arp = arp
 		return nil
 	})
 

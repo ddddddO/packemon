@@ -10,7 +10,8 @@ import (
 var checkedCalcICMPv6RedirectChecksum = true
 
 func (g *generator) icmpv6RedirectForm() *tview.Form {
-	var assembler packemon.Assembler = &packemon.ScratchICMPv6RedirectAssembler{}
+	scratchAssembler := &packemon.ScratchICMPv6RedirectAssembler{}
+	var assembler packemon.Assembler = scratchAssembler
 	icmpForm, collectValues := buildDynamicForm(assembler, "ICMPv6", "This section generates ICMPv6 Redirect messages.", map[string]string{
 		"target_address":      DEFAULT_IPv6_DESTINATION,
 		"destination_address": DEFAULT_IPv6_DESTINATION,
@@ -18,7 +19,7 @@ func (g *generator) icmpv6RedirectForm() *tview.Form {
 
 	g.sender.registerApplyForm("ICMPv6", func() error {
 		values := collectValues()
-		b, err := assembler.Assemble(values, nil)
+		icmp, err := scratchAssembler.AssembleICMPv6Redirect(values)
 		if err != nil {
 			return err
 		}
@@ -27,7 +28,7 @@ func (g *generator) icmpv6RedirectForm() *tview.Form {
 			return err
 		}
 		checkedCalcICMPv6RedirectChecksum = calc
-		g.sender.packets.icmpv6Redirect = packemon.ParsedICMPv6Redirect(b)
+		g.sender.packets.icmpv6Redirect = icmp
 		return nil
 	})
 

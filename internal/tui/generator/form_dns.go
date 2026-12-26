@@ -13,18 +13,16 @@ import (
 // sender の packets へ反映され、下位レイヤ連結は既存の送信経路（sendL7）が担う。
 func (g *generator) dnsForm() *tview.Form {
 	// Assembler インターフェースにのみ依存する（バックエンド差し替え可能）
-	var assembler packemon.Assembler = &packemon.ScratchDNSAssembler{}
+	scratchAssembler := &packemon.ScratchDNSAssembler{}
+	var assembler packemon.Assembler = scratchAssembler
 	dnsForm, collectValues := buildDynamicForm(assembler, "DNS", "This section generates DNS.", nil)
 
 	g.sender.registerApplyForm("DNS", func() error {
-		// sender.packets は構造体を保持するため、Assembler が返すバイト列をパースして
-		// 構造体へ戻す（バックエンドに依らず共通の変換。往復のロスレス性は
-		// TestAssembleThenParseRoundtrip_allProtocols で保証）
-		b, err := assembler.Assemble(collectValues(), nil)
+		dns, err := scratchAssembler.AssembleDNS(collectValues())
 		if err != nil {
 			return err
 		}
-		g.sender.packets.dns = packemon.ParsedDNSRequest(b)
+		g.sender.packets.dns = dns
 		return nil
 	})
 

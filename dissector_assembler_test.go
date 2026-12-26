@@ -90,7 +90,7 @@ func TestScratchIPv4Assembler_Assemble(t *testing.T) {
 		"version":           "0x04",
 		"ihl":               "0x05",
 		"tos":               "0x00",
-		"total_length":      "0x0000", // 自動計算で上書きされる
+		"total_length":      "0x0018",
 		"calc_total_length": true,
 		"identification":    "0xe31f",
 		"flags":             "0x40",
@@ -190,7 +190,7 @@ func TestScratchUDPAssembler_Assemble(t *testing.T) {
 	payload := []byte{0xca, 0xfe}
 	got, err := assembler.Assemble(map[string]any{
 		"src_port": "47000", "dst_port": "53",
-		"length": "0x0000", "calc_length": true,
+		"length": "0x000a", "calc_length": true,
 		"checksum": "0x0000",
 	}, payload)
 	if err != nil {
@@ -258,6 +258,7 @@ func TestScratchDissector_Dissect(t *testing.T) {
 	// Ethernet + IPv4 + ICMPv4 のフレームを既存実装で組み立てて、Dissector で分解できること
 	ipv4 := NewIPv4(IPv4_PROTO_ICMPv4, 0xc0a80001, 0xc0a80002) // 192.168.0.1 -> 192.168.0.2
 	ipv4.Data = NewICMPv4Echo().Bytes()
+	ipv4.CalculateTotalLength()
 	frame := NewEthernetFrame(
 		HardwareAddr{0x00, 0x15, 0x5d, 0xe2, 0xc6, 0xc6},
 		HardwareAddr{0x00, 0x15, 0x5d, 0x6f, 0x44, 0x33},
@@ -440,6 +441,7 @@ func TestParsedPacket_failSoft(t *testing.T) {
 	// 上位層のパースに失敗しても、そこまでの層は返ること（fail-soft）
 	ipv4 := NewIPv4(IPv4_PROTO_UDP, 0xc0a80001, 0xc0a80002)
 	ipv4.Data = []byte{0x00} // UDPとしては短すぎるペイロード → ParsedUDP が panic する
+	ipv4.CalculateTotalLength()
 	frame := NewEthernetFrame(
 		HardwareAddr{0x00, 0x15, 0x5d, 0xe2, 0xc6, 0xc6},
 		HardwareAddr{0x00, 0x15, 0x5d, 0x6f, 0x44, 0x33},

@@ -39,7 +39,7 @@ func defaultValuesForTest(a Assembler, overrides map[string]any) map[string]any 
 func TestAssembleThenParseRoundtrip_allProtocols(t *testing.T) {
 	t.Run("IPv4", func(t *testing.T) {
 		a := &ScratchIPv4Assembler{}
-		values := defaultValuesForTest(a, map[string]any{"calc_total_length": false, "calc_checksum": false})
+		values := defaultValuesForTest(a, map[string]any{"calc_total_length": false, "calc_checksum": false, "total_length": "0x0014"})
 		want, err := a.AssembleIPv4(values)
 		if err != nil {
 			t.Fatalf("AssembleIPv4: %v", err)
@@ -107,7 +107,7 @@ func TestAssembleThenParseRoundtrip_allProtocols(t *testing.T) {
 
 	t.Run("UDP", func(t *testing.T) {
 		a := &ScratchUDPAssembler{}
-		values := defaultValuesForTest(a, map[string]any{"calc_length": false})
+		values := defaultValuesForTest(a, map[string]any{"calc_length": false, "length": "0x0008"})
 		want, err := a.AssembleUDP(values)
 		if err != nil {
 			t.Fatalf("AssembleUDP: %v", err)

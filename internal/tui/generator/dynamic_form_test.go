@@ -7,6 +7,19 @@ import (
 	"github.com/ddddddO/packemon"
 )
 
+func TestUDPFormDefaultValuesApplyThroughStructure(t *testing.T) {
+	assembler := &packemon.ScratchUDPAssembler{}
+	_, collectValues := buildDynamicForm(assembler, "UDP", "", nil)
+
+	udp, err := assembler.AssembleUDP(collectValues())
+	if err != nil {
+		t.Fatalf("assemble UDP default values: %v", err)
+	}
+	if udp.SrcPort != 47000 || udp.DstPort != 53 {
+		t.Fatalf("UDP ports = %d -> %d, want 47000 -> 53", udp.SrcPort, udp.DstPort)
+	}
+}
+
 func TestBuildDynamicForm_ARP(t *testing.T) {
 	assembler := &packemon.ScratchARPAssembler{}
 

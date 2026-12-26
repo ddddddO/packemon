@@ -10,14 +10,15 @@ import (
 var checkedCalcICMPv6NeighborAdvertisementChecksum = true
 
 func (g *generator) icmpv6NeighborAdvertisementForm() *tview.Form {
-	var assembler packemon.Assembler = &packemon.ScratchICMPv6NeighborAdvertisementAssembler{}
+	scratchAssembler := &packemon.ScratchICMPv6NeighborAdvertisementAssembler{}
+	var assembler packemon.Assembler = scratchAssembler
 	icmpForm, collectValues := buildDynamicForm(assembler, "ICMPv6", "This section generates ICMPv6 Neighbor Advertisement messages.", map[string]string{
 		"target_address": DEFAULT_IPv6_DESTINATION,
 	})
 
 	g.sender.registerApplyForm("ICMPv6", func() error {
 		values := collectValues()
-		b, err := assembler.Assemble(values, nil)
+		icmp, err := scratchAssembler.AssembleICMPv6NeighborAdvertisement(values)
 		if err != nil {
 			return err
 		}
@@ -26,7 +27,7 @@ func (g *generator) icmpv6NeighborAdvertisementForm() *tview.Form {
 			return err
 		}
 		checkedCalcICMPv6NeighborAdvertisementChecksum = calc
-		g.sender.packets.icmpv6NeighborAdvertisement = packemon.ParsedICMPv6NeighborAdvertisement(b)
+		g.sender.packets.icmpv6NeighborAdvertisement = icmp
 		return nil
 	})
 

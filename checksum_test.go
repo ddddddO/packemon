@@ -45,6 +45,7 @@ func TestIPv4_fragmentOffset(t *testing.T) {
 	ipv4 := NewIPv4(IPv4_PROTO_UDP, 0xc0a80001, 0xc0a80002)
 	ipv4.Flags = 0x20 // More Fragments
 	ipv4.FragmentOffset = 185
+	ipv4.TotalLength = 20
 	ipv4.CalculateChecksum()
 
 	b := ipv4.Bytes()

@@ -13,18 +13,16 @@ import (
 // sender の packets へ反映され、下位レイヤ連結は既存の送信経路（sendL7）が担う。
 func (g *generator) httpForm(ctx context.Context) *tview.Form {
 	// Assembler インターフェースにのみ依存する（バックエンド差し替え可能）
-	var assembler packemon.Assembler = &packemon.ScratchHTTPAssembler{}
+	scratchAssembler := &packemon.ScratchHTTPAssembler{}
+	var assembler packemon.Assembler = scratchAssembler
 	httpForm, collectValues := buildDynamicForm(assembler, "HTTP", "This section generates HTTP.", nil)
 
 	g.sender.registerApplyForm("HTTP", func() error {
-		// sender.packets は構造体を保持するため、Assembler が返すバイト列をパースして
-		// 構造体へ戻す（バックエンドに依らず共通の変換。往復のロスレス性は
-		// TestAssembleThenParseRoundtrip_allProtocols で保証）
-		b, err := assembler.Assemble(collectValues(), nil)
+		http, err := scratchAssembler.AssembleHTTP(collectValues())
 		if err != nil {
 			return err
 		}
-		g.sender.packets.http = packemon.ParsedHTTPRequest(b)
+		g.sender.packets.http = http
 		return nil
 	})
 

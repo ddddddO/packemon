@@ -58,7 +58,11 @@ var IPv4Protocols = map[uint8]string{
 }
 
 func ParsedIPv4(payload []byte) *IPv4 {
-	return &IPv4{
+	if len(payload) < 20 {
+		panic("invalid IPv4 payload: header is shorter than 20 bytes")
+	}
+
+	ip := &IPv4{
 		Version:        payload[0] >> 4,
 		Ihl:            payload[0] & 0x0f,
 		Tos:            payload[1],
@@ -71,9 +75,33 @@ func ParsedIPv4(payload []byte) *IPv4 {
 		HeaderChecksum: binary.BigEndian.Uint16(payload[10:12]),
 		SrcAddr:        binary.BigEndian.Uint32(payload[12:16]),
 		DstAddr:        binary.BigEndian.Uint32(payload[16:20]),
-
-		Data: payload[20:],
 	}
+
+	headerLength := int(ip.Ihl) * 4
+	if headerLength < 20 {
+		panic("invalid IPv4 payload: IHL is shorter than 5")
+	}
+	if headerLength > len(payload) {
+		panic("invalid IPv4 payload: IHL exceeds payload length")
+	}
+
+	if headerLength > 20 {
+		ip.Options = payload[20:headerLength]
+	}
+
+	dataEnd := len(payload)
+	if ip.TotalLength < uint16(headerLength) {
+		panic("invalid IPv4 payload: total length is shorter than IHL")
+	}
+	if int(ip.TotalLength) < len(payload) {
+		dataEnd = int(ip.TotalLength)
+	}
+	if dataEnd < headerLength {
+		dataEnd = headerLength
+	}
+	ip.Data = payload[headerLength:dataEnd]
+
+	return ip
 }
 
 func (i *IPv4) CalculateTotalLength() {
@@ -108,6 +136,8 @@ func (i *IPv4) CalculateChecksum() {
 	b = make([]byte, 4)
 	binary.BigEndian.PutUint32(b, i.DstAddr)
 	header = append(header, b...)
+	header = append(header, i.Options...)
+	header = append(header, i.Padding...)
 
 	i.HeaderChecksum = binary.BigEndian.Uint16(calculateChecksum(header))
 }
@@ -125,6 +155,8 @@ func (i *IPv4) Bytes() []byte {
 	WriteUint16(buf, i.HeaderChecksum)
 	WriteUint32(buf, i.SrcAddr)
 	WriteUint32(buf, i.DstAddr)
+	buf.Write(i.Options)
+	buf.Write(i.Padding)
 	buf.Write(i.Data)
 
 	return buf.Bytes()

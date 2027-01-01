@@ -8,7 +8,7 @@ require (
 	github.com/gopacket/gopacket v1.7.4
 	github.com/quic-go/quic-go v0.62.0
 	github.com/rivo/tview v0.42.0
-	github.com/urfave/cli/v3 v3.16.3
+	github.com/urfave/cli/v3 v3.17.1
 	golang.org/x/crypto v0.58.0
 	golang.org/x/sys v0.51.0
 )

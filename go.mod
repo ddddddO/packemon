@@ -9,7 +9,7 @@ require (
 	github.com/quic-go/quic-go v0.62.0
 	github.com/rivo/tview v0.42.0
 	github.com/urfave/cli/v3 v3.17.1
-	golang.org/x/crypto v0.58.0
+	golang.org/x/crypto v0.62.0
 	golang.org/x/sys v0.51.0
 )
 
@@ -20,7 +20,7 @@ require (
 	github.com/rivo/uniseg v0.4.7 // indirect
 	github.com/vishvananda/netlink v1.3.1 // indirect
 	go.uber.org/mock v0.6.0 // indirect
-	golang.org/x/net v0.60.0 // indirect
-	golang.org/x/term v0.47.0 // indirect
-	golang.org/x/text v0.43.0 // indirect
+	golang.org/x/net v0.65.0 // indirect
+	golang.org/x/term v0.49.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 )
